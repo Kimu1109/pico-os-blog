@@ -20,6 +20,9 @@ buildDrafts = false
   description = "pico-os(Raspberry Pi Pico 2 W で動く自作のタッチGUI OS)の利用者が書いた記事"
   repo = "https://github.com/Kimu1109/pico-os-blog"
   os = "https://github.com/Kimu1109/pico-os"
+  # pico-os のトップのページ(GitHub Pages)と、端末の Markdown ブラウザで読める Lua API のリファレンス
+  site = "https://kimu1109.github.io/pico-os/"
+  luaApiMd = "https://kimu1109.github.io/pico-os/lua-api/index.md"
   # トップと記事の一覧に出す新着の数
   recent = 30
 

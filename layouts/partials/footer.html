@@ -1,6 +1,7 @@
 <footer class="page-footer">
   <p><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a> — 記事は各作者のもの(ライセンスは記事ごと)。
     <a href="{{ site.Params.repo }}" target="_blank" rel="noopener">投稿のしかた</a></p>
+  <p><a href="{{ site.Params.site }}">pico-os のトップ</a> ・ <a href="{{ site.Params.site }}lua-api/">Lua API</a> ・ <a href="https://kimu1109.github.io/pico-os-apps/">アプリストア</a></p>
   {{- /* テーマ部品 picoos-md が隣に作る .md。本体の Markdown ブラウザのアドレス欄へ入れれば読める */}}
   {{ with .OutputFormats.Get "picoos" }}<p>pico-os の Markdown ブラウザで読む: <code>{{ .Permalink }}</code></p>{{ end }}
 </footer>
