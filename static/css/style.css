@@ -275,8 +275,13 @@ hr { border: none; border-top: 2px dashed var(--line); margin: 32px 0; }
 .article-foot p { margin: 4px 0; font-size: 14px; }
 .article-foot a { color: inherit; }
 
+.sb-nav a { white-space: nowrap; }
+
 @media (max-width: 880px) {
   .sb-nav a.opt { display: none; }
+  /* pico-os のトップ(site/landing.html)と同じく、狭い画面ではナビを詰める */
+  .statusbar { gap: 8px; padding: 0 10px; }
+  .sb-nav a { padding: 8px 4px; font-size: 9px; }
   .content { padding: 24px 16px 48px; }
   .doc-body { padding: 20px 16px 28px; box-shadow: 6px 6px 0 var(--line); }
   .hero h1 { font-size: clamp(22px, 7vw, 34px); }
@@ -285,3 +290,8 @@ hr { border: none; border-top: 2px dashed var(--line); margin: 32px 0; }
 
 /* 狭い画面で表の短い列が1字ずつ折り返さないように */
 th, td { min-width: 4.5em; }
+
+/* とても狭い画面では時刻を外して、ナビを1行に収める */
+@media (max-width: 360px) {
+  .sb-time { display: none; }
+}
