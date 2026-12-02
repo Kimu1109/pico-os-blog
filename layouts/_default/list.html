@@ -1,0 +1,9 @@
+{{ define "main" }}
+<div class="doc-body">
+  <div class="kicker px"><span>{{ upper .Section }}</span></div>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+  {{ .Content }}
+  {{ partial "blog/list.html" .RegularPages.ByDate.Reverse }}
+</div>
+{{ end }}

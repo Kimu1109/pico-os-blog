@@ -1,0 +1,7 @@
+<footer class="page-footer">
+  <p><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a> — 記事は各作者のもの(ライセンスは記事ごと)。
+    <a href="{{ site.Params.repo }}" target="_blank" rel="noopener">投稿のしかた</a></p>
+  {{- /* テーマ部品 picoos-md が隣に作る .md。本体の Markdown ブラウザのアドレス欄へ入れれば読める */}}
+  {{ with .OutputFormats.Get "picoos" }}<p>pico-os の Markdown ブラウザで読む: <code>{{ .Permalink }}</code></p>{{ end }}
+</footer>
+<script src="{{ "js/site.js" | relURL }}"></script>

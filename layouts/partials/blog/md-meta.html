@@ -1,0 +1,24 @@
+{{- /* 記事の作者・日付・タグ・ライセンスの行(.md)。作者とタグはリンクの行にする */ -}}
+{{- $page := . -}}
+{{- $here := partial "picoos/dirs.html" $page -}}
+{{- $out := slice -}}
+{{- $date := $page.Date.Format "2006-01-02" -}}
+{{- if and $page.Lastmod (ne ($page.Lastmod.Format "2006-01-02") $date) }}{{ $date = printf "%s(更新 %s)" $date ($page.Lastmod.Format "2006-01-02") }}{{ end -}}
+{{- $out = $out | append (printf "%s・ライセンス %s" $date $page.Params.license) -}}
+{{- $links := slice -}}
+{{- with $page.GetTerms "author" -}}
+  {{- range . -}}
+    {{- $t := . -}}
+    {{- with .OutputFormats.Get "picoos" -}}
+      {{- $links = $links | append (printf "- [作者: %s](%s)" (partial "blog/author-name.html" $t.Data.Term) (partial "picoos/relpath.html" (dict "from" $here.dir "to" (path.Dir .RelPermalink) "file" "index.md"))) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $page.GetTerms "tags" -}}
+  {{- $t := . -}}
+  {{- with .OutputFormats.Get "picoos" -}}
+    {{- $links = $links | append (printf "- [#%s](%s)" $t.LinkTitle (partial "picoos/relpath.html" (dict "from" $here.dir "to" (path.Dir .RelPermalink) "file" "index.md"))) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $links }}{{ $out = $out | append (delimit . "\n") }}{{ end -}}
+{{- return $out -}}

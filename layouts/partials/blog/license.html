@@ -1,0 +1,14 @@
+{{- /* 記事の license(SPDX の識別子)を、説明のページへのリンクにする。一覧は script/blog.py の LICENSES と揃える */ -}}
+{{- $urls := dict
+    "CC-BY-4.0" "https://creativecommons.org/licenses/by/4.0/deed.ja"
+    "CC-BY-SA-4.0" "https://creativecommons.org/licenses/by-sa/4.0/deed.ja"
+    "CC-BY-NC-4.0" "https://creativecommons.org/licenses/by-nc/4.0/deed.ja"
+    "CC0-1.0" "https://creativecommons.org/publicdomain/zero/1.0/deed.ja"
+    "MIT" "https://opensource.org/license/mit" -}}
+{{- $out := . | htmlEscape -}}
+{{- if eq . "all-rights-reserved" -}}
+  {{- $out = "All rights reserved(作者の許し無く転載しないでください)" -}}
+{{- else -}}
+  {{- with index $urls . }}{{ $out = printf `<a href="%s" rel="noopener license">%s</a>` . $out }}{{ end -}}
+{{- end -}}
+{{- return ($out | safeHTML) -}}

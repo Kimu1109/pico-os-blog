@@ -1,0 +1,287 @@
+/*
+  pico-os ブログの見た目。pico-os の Lua API リファレンス(kimu1109/pico-os の lua-api-doc/static/css/style.css)から、
+  色・線・部品の形をそのまま写した(サイドバーと目次は無い)。トップ・Playground・Lua API と色の値とテーマの切り替え
+  (localStorage の "picoos-theme")を共通にしているので、変えるときは揃えること。
+*/
+/* ---- 色: OSのパレット16色(0=文字・15=背景・7=薄い灰・8=濃い灰) ---- */
+:root {
+  --c0: #000000; --c1: #000080; --c2: #008000; --c3: #008080;
+  --c4: #800000; --c5: #800080; --c6: #808000; --c7: #d3d3d3;
+  --c8: #808080; --c9: #0000ff; --c10: #00ff00; --c11: #00ffff;
+  --c12: #ff0000; --c13: #ff00ff; --c14: #ffff00; --c15: #ffffff;
+  --fg: var(--c0);
+  --bg: var(--c15);
+  --muted: #555555;       /* 補足の文字。パレットの8(#808080)は白地の本文には薄すぎるので一段濃く */
+  --line: var(--c0);
+  --soft: var(--c7);
+  --accent: var(--c9);
+  --page: #f2f2ee;
+  --bar-h: 46px;
+  --font-body: "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+  /* 和文のコメントは等幅のフォントに字が無いので本文のフォントで出る */
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Noto Sans JP", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c0: #ebebeb; --c1: #7896ff; --c2: #64dc78; --c3: #5ad2dc;
+    --c4: #ff7878; --c5: #dc82ff; --c6: #dcd25a; --c7: #404048;
+    --c8: #aaaab0; --c9: #466eff; --c10: #28c83c; --c11: #00646e;
+    --c12: #ff4646; --c13: #e650e6; --c14: #e6c828; --c15: #101014;
+    --accent: var(--c1);
+    --muted: var(--c8);
+    --page: #08080a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --c0: #ebebeb; --c1: #7896ff; --c2: #64dc78; --c3: #5ad2dc;
+  --c4: #ff7878; --c5: #dc82ff; --c6: #dcd25a; --c7: #404048;
+  --c8: #aaaab0; --c9: #466eff; --c10: #28c83c; --c11: #00646e;
+  --c12: #ff4646; --c13: #e650e6; --c14: #e6c828; --c15: #101014;
+  --accent: var(--c1);
+  --muted: var(--c8);
+  --page: #08080a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-padding-top: calc(var(--bar-h) + 12px); }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--page);
+  color: var(--fg);
+  font: 16px/1.8 var(--font-body);
+}
+.px { font-family: "Press Start 2P", var(--font-body); }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px dashed var(--fg); outline-offset: 3px; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- ステータスバー(OSの上端と同じ構成) ---------- */
+
+.statusbar {
+  position: sticky; top: 0; z-index: 30;
+  height: var(--bar-h);
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--line);
+}
+.sb-time { font-size: 14px; }
+.sb-title { font-size: 10px; color: var(--fg); text-decoration: none; }
+.sb-title:hover { text-decoration: underline; }
+.sb-nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.sb-nav a { font-size: 10px; color: var(--fg); text-decoration: none; padding: 8px; border: 2px solid transparent; }
+.sb-nav a:hover { border-color: var(--line); }
+.sb-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  background: var(--bg); color: var(--fg); border: 2px solid var(--line); cursor: pointer;
+}
+.sb-btn svg.i { width: 18px; height: 18px; }
+
+
+/* ---------- コンテンツ ---------- */
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 40px 64px;
+  max-width: 1100px;
+}
+
+.doc-body {
+  flex: 1; min-width: 0; max-width: 780px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  box-shadow: 8px 8px 0 var(--line);
+  padding: 28px 32px 36px;
+}
+.doc-body-wide { max-width: 920px; }
+
+.kicker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; font-size: 9px; }
+.kicker span, .kicker a { border: 2px solid var(--line); padding: 2px 6px; color: var(--fg); text-decoration: none; line-height: 1.8; }
+.kicker a:hover { background: var(--fg); color: var(--bg); }
+
+.breadcrumb { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.breadcrumb a { color: var(--muted); }
+
+h1 { font-size: 32px; line-height: 1.4; margin: 0 0 10px; font-weight: 700; text-shadow: 3px 3px 0 var(--soft); }
+h2 {
+  font-size: 22px; font-weight: 700; line-height: 1.5;
+  margin: 44px 0 14px; padding: 0 0 6px 22px;
+  border-bottom: 2px solid var(--line);
+  position: relative;
+}
+h2::before { content: ""; position: absolute; left: 0; top: .5em; width: 12px; height: 12px; background: var(--fg); }
+h3 { font-size: 18px; font-weight: 700; margin: 30px 0 8px; padding-left: 18px; position: relative; }
+h3::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; background: var(--accent); }
+h4 { font-size: 16px; font-weight: 700; margin: 22px 0 6px; text-decoration: underline; text-underline-offset: 4px; }
+h2 code, h3 code, h4 code { font-size: .95em; }
+
+.lead { font-size: 17px; color: var(--muted); margin-top: 0; }
+p, li { font-size: 15.5px; }
+strong { font-weight: 700; background: linear-gradient(transparent 60%, var(--soft) 60%); }
+
+code {
+  background: var(--soft);
+  padding: 0 4px;
+  font-family: var(--font-code);
+  font-size: .95em;
+}
+
+/* コードはOSの端末(SSH)と同じ黒地。テーマに関係なく黒 */
+pre {
+  background: #000;
+  color: #ebebeb;
+  border: 2px solid var(--line);
+  padding: 14px 16px;
+  overflow-x: auto;
+  font: 14px/1.7 var(--font-code);
+  tab-size: 4;
+}
+pre code { background: none; padding: 0; font-size: 1em; color: inherit; }
+.highlight { margin: 16px 0; }
+.highlight pre { margin: 0; }
+
+/* Hugo(Chroma)の構文の色。hugo.toml で noClasses = false にしてクラスで出させ、OSのパレットで塗る */
+.chroma .c, .chroma .c1, .chroma .cm, .chroma .cs, .chroma .ch, .chroma .cp, .chroma .cpf { color: #808080; }
+.chroma .k, .chroma .kc, .chroma .kd, .chroma .kn, .chroma .kp, .chroma .kr, .chroma .kt, .chroma .ow { color: #ff7878; }
+.chroma .s, .chroma .s1, .chroma .s2, .chroma .sa, .chroma .sb, .chroma .sc, .chroma .sd, .chroma .se,
+.chroma .sh, .chroma .si, .chroma .sx, .chroma .sr, .chroma .ss, .chroma .dl { color: #ffff00; }
+.chroma .nb, .chroma .bp, .chroma .nf, .chroma .fm, .chroma .na, .chroma .nc { color: #00ffff; }
+.chroma .m, .chroma .mi, .chroma .mf, .chroma .mh, .chroma .mo, .chroma .mb, .chroma .il { color: #00ff00; }
+.chroma .err { color: #ff4646; }
+.chroma .gd { color: #ff7878; }
+.chroma .gi { color: #00ff00; }
+.chroma .line { display: flex; }
+.chroma .lnt, .chroma .ln { color: #808080; margin-right: 12px; }
+
+blockquote {
+  margin: 18px 0;
+  padding: 10px 14px 10px 18px;
+  border: 2px solid var(--line);
+  border-left-width: 8px;
+  background: var(--bg);
+  box-shadow: 4px 4px 0 var(--line);
+}
+blockquote p { margin: 4px 0; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 18px 0;
+  font-size: 14.5px;
+  overflow-x: auto;
+  display: block;
+}
+table thead { display: table-header-group; }
+table tbody { display: table-row-group; }
+table tr { display: table-row; }
+table th, table td { display: table-cell; }
+th, td {
+  border: 2px solid var(--line);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--fg); color: var(--bg); font-weight: normal; }
+th code { background: none; color: inherit; }
+
+hr { border: none; border-top: 2px dashed var(--line); margin: 32px 0; }
+
+/* 「次へ」はOSのボタンの形 */
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 14px;
+  background: var(--bg); color: var(--fg); text-decoration: none;
+  border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--line);
+}
+
+/* ---------- ホーム / カードグリッド ---------- */
+
+.hero { margin-bottom: 24px; }
+.hero h1 { font: 34px/1.3 "Press Start 2P", monospace; text-shadow: 4px 4px 0 var(--soft); margin: 0 0 18px; }
+.hero h1 .cur { color: var(--c12); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero h1 .cur { animation: none; } }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  margin: 18px 0 32px;
+}
+.card {
+  display: block;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  box-shadow: 5px 5px 0 var(--line);
+  padding: 12px 14px;
+  color: var(--fg);
+  text-decoration: none;
+  transition: transform .05s, box-shadow .05s;
+}
+.card:hover { background: var(--fg); color: var(--bg); }
+.card:hover .card-desc { color: var(--soft); }
+.card:active { transform: translate(5px, 5px); box-shadow: none; }
+.card-title { font-size: 16px; margin-bottom: 4px; }
+.card-title .px { display: block; font-size: 9px; margin-bottom: 2px; }
+.card-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- フッター ---------- */
+
+.page-footer {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.page-footer a { color: inherit; }
+
+/* ---------- ブログ ---------- */
+
+.content { margin: 0 auto; max-width: 860px; }
+.statusbar .sb-title { display: inline; }
+
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.meta-author { color: var(--fg); font-weight: 700; }
+.meta-sub { font-size: 13px; }
+.tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.tag { border: 2px solid var(--line); padding: 0 6px; line-height: 1.6; color: var(--fg); text-decoration: none; font-size: 13px; }
+.tag:hover { background: var(--fg); color: var(--bg); }
+
+.post-list { list-style: none; margin: 0; padding: 0; }
+.post { padding: 14px 0; border-bottom: 2px dashed var(--line); }
+.post:last-child { border-bottom: none; }
+.post-title { font-size: 18px; font-weight: 700; color: var(--fg); text-decoration: none; }
+.post-title:hover { text-decoration: underline; }
+.post-desc { margin: 2px 0 0; color: var(--muted); }
+.post-empty { color: var(--muted); }
+.more { text-align: right; }
+
+.term-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.term-list a { border: 2px solid var(--line); box-shadow: 3px 3px 0 var(--line); padding: 2px 10px; color: var(--fg); text-decoration: none; display: inline-block; }
+.term-list a:hover { background: var(--fg); color: var(--bg); }
+.term-list .count { color: var(--muted); font-size: 13px; }
+
+.article-body { margin-top: 24px; }
+.article-body img { max-width: 100%; height: auto; border: 2px solid var(--line); }
+.article-foot { margin-top: 40px; padding-top: 10px; border-top: 2px dashed var(--line); font-size: 14px; color: var(--muted); }
+.article-foot p { margin: 4px 0; font-size: 14px; }
+.article-foot a { color: inherit; }
+
+@media (max-width: 880px) {
+  .sb-nav a.opt { display: none; }
+  .content { padding: 24px 16px 48px; }
+  .doc-body { padding: 20px 16px 28px; box-shadow: 6px 6px 0 var(--line); }
+  .hero h1 { font-size: clamp(22px, 7vw, 34px); }
+  h1 { font-size: 26px; }
+}
+
+/* 狭い画面で表の短い列が1字ずつ折り返さないように */
+th, td { min-width: 4.5em; }
