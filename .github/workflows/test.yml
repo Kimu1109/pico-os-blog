@@ -1,0 +1,54 @@
+# PR の中身を動かす確かめ(検査の道具のテスト・Hugo のビルド・本体の上限)。
+# 自動マージの判定(check.yml)とは別にしてある。PR の中身を動かすので、読むだけの権限で Secret も渡さない。
+# ここに書き込みの権限や Secret を足さないこと。
+name: ビルドの確かめ
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  HUGO_VERSION: "0.140.2"
+  HUGO_SHA256: "881e93e785b6bb27dc34a25c1737a5f84697255f91187760960a879ced584443"
+
+jobs:
+  build:
+    name: テストとビルド
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: blog
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Kimu1109/pico-os
+          ref: main
+          path: pico-os
+          persist-credentials: false
+          sparse-checkout: |
+            server/docs/hugo
+            script/tools
+
+      - name: 道具を入れる
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.tgz" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  $RUNNER_TEMP/hugo.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/hugo.tgz" -C "$RUNNER_TEMP" hugo
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil
+
+      - name: 検査の道具のテスト
+        run: python3 -m unittest discover -s blog/tests -v
+
+      - name: ビルドして本体の上限を調べる
+        run: |
+          python3 blog/script/blog.py lint --root blog
+          "$RUNNER_TEMP/hugo" --source blog --destination "$GITHUB_WORKSPACE/_site" --baseURL "https://example.invalid/pico-os-blog/"
+          test -f _site/index.md
+          python3 pico-os/server/docs/hugo/picoos_md.py --built _site --verbose

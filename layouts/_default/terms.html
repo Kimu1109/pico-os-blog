@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{- /* タグ・作者の一覧。記事の多い順 */ -}}
+<div class="doc-body">
+  <div class="kicker px"><span>{{ upper .Data.Plural }}</span></div>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+  <ul class="term-list">
+    {{- $isAuthor := eq .Data.Plural "author" }}
+    {{- range .Data.Terms.ByCount }}
+    <li><a href="{{ .Page.RelPermalink }}">{{ if $isAuthor }}{{ partial "blog/author-name.html" .Page.Data.Term }}{{ else }}#{{ .Page.LinkTitle }}{{ end }}</a> <span class="count">{{ .Count }}</span></li>
+    {{- else }}
+    <li>まだありません。</li>
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

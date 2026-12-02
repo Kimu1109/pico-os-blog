@@ -1,0 +1,58 @@
+{{- /*
+  pico-os の Markdown ブラウザ向けの .md を作る(テーマ picoos-md の picoos/page.html と同じ形。中身だけこのサイトで決める)。
+  引数の dict:
+    page … ページ
+    head … 題名の下に置く行(文字列の slice。1つ目の文書にだけ付ける)
+    body … 本文(Markdown の文字列)。長ければテーマの picoos/split.html で index.md / index-2.md … に分ける
+  末尾に前後・上の階層・トップへのリンクを付ける(1行まるごとのリンクにする。本体はそれを押せるリンクにする)。
+*/ -}}
+{{- $page := .page -}}
+{{- $p := site.Params.picoos -}}
+{{- $here := partial "picoos/dirs.html" $page -}}
+{{- $parts := partial "picoos/split.html" (dict
+      "body" .body
+      "maxBytes" ($p.maxBytes | default 7000)
+      "maxBlocks" ($p.maxBlocks | default 110)) -}}
+{{- $n := len $parts -}}
+{{- $head := .head | default slice -}}
+
+{{- $first := "" -}}
+{{- range $i, $body := $parts -}}
+  {{- $no := add $i 1 -}}
+  {{- $title := $page.Title | default site.Title -}}
+  {{- if gt $n 1 }}{{ $title = printf "%s (%d/%d)" $title $no $n }}{{ end -}}
+  {{- $out := slice (print "# " $title) -}}
+  {{- if eq $no 1 }}{{ range $head }}{{ $out = $out | append . }}{{ end }}{{ end -}}
+  {{- with $body }}{{ $out = $out | append . }}{{ end -}}
+
+  {{- $nav := slice -}}
+  {{- if lt $no $n }}{{ $nav = $nav | append (printf "[%s (%d/%d)](index-%d.md)" ($p.labelNext | default "次へ") (add $no 1) $n (add $no 1)) }}{{ end -}}
+  {{- if gt $no 1 -}}
+    {{- $prev := "index.md" -}}
+    {{- if gt $no 2 }}{{ $prev = printf "index-%d.md" (sub $no 1) }}{{ end -}}
+    {{- $nav = $nav | append (printf "[%s (%d/%d)](%s)" ($p.labelPrev | default "前へ") (sub $no 1) $n $prev) -}}
+  {{- end -}}
+  {{- with $page.Parent -}}
+    {{- $parent := . -}}
+    {{- with .OutputFormats.Get "picoos" -}}
+      {{- $nav = $nav | append (printf "[%s: %s](%s)" ($p.labelUp | default "上へ") $parent.LinkTitle (partial "picoos/relpath.html" (dict "from" $here.dir "to" (path.Dir .RelPermalink) "file" "index.md"))) -}}
+    {{- end -}}
+    {{- if ne $parent site.Home -}}
+      {{- with site.Home.OutputFormats.Get "picoos" -}}
+        {{- $nav = $nav | append (printf "[%s](%s)" ($p.labelHome | default "トップ") (partial "picoos/relpath.html" (dict "from" $here.dir "to" (path.Dir .RelPermalink) "file" "index.md"))) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $nav }}{{ $out = $out | append "---" | append (delimit . "\n\n") }}{{ end -}}
+
+  {{- $text := print (delimit $out "\n\n") "\n" -}}
+  {{- if eq $no 1 -}}
+    {{- $first = $text -}}
+  {{- else -}}
+    {{- $target := printf "index-%d.md" $no -}}
+    {{- with $here.rel }}{{ $target = printf "%s/%s" . $target }}{{ end -}}
+    {{- $r := resources.FromString $target $text -}}
+    {{- $r.Publish -}}
+  {{- end -}}
+{{- end -}}
+{{- return $first -}}

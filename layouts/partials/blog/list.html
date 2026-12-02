@@ -1,0 +1,12 @@
+{{- /* 記事の一覧(HTML)。. は記事のページの集まり */ -}}
+<ul class="post-list">
+  {{- range . }}
+  <li class="post">
+    <a class="post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- with .Description }}<p class="post-desc">{{ . }}</p>{{ end }}
+    {{ partial "blog/meta.html" . }}
+  </li>
+  {{- else }}
+  <li class="post-empty">まだ記事がありません。</li>
+  {{- end }}
+</ul>

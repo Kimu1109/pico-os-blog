@@ -1,0 +1,86 @@
+# 公開: main の記事を Hugo で HTML にし、テーマ部品 picoos-md(kimu1109/pico-os の server/docs/hugo/picoos-md)で
+# pico-os の Markdown ブラウザ向けの .md を隣に作って、GitHub Pages(https://kimu1109.github.io/pico-os-blog/)へ出す。
+# status.tsv で公開しない記事はビルドの前に外す(この使い捨ての checkout の中でだけ消す)。
+name: 公開
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  # check.yml が自動マージの後に起こす
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # 上げるときは pico-os の web-pages.yml と揃え、公式の checksums.txt の値に替える
+  HUGO_VERSION: "0.140.2"
+  HUGO_SHA256: "881e93e785b6bb27dc34a25c1737a5f84697255f91187760960a879ced584443"
+
+jobs:
+  build:
+    name: サイトを作る
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: blog
+          persist-credentials: false
+
+      # hugo.toml の themesDir(../pico-os/server/docs/hugo)に合わせて隣に置く
+      - name: pico-os(テーマ部品と .md の道具)を取る
+        uses: actions/checkout@v4
+        with:
+          repository: Kimu1109/pico-os
+          ref: main
+          path: pico-os
+          persist-credentials: false
+          sparse-checkout: |
+            server/docs/hugo
+            script/tools
+
+      - name: 道具を入れる
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.tgz" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  $RUNNER_TEMP/hugo.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/hugo.tgz" -C "$RUNNER_TEMP" hugo
+          # .pimg を作る generate_pimg.py が使う(システムの Python は pip で入れられないので apt で)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil
+
+      - name: 記事を検査して、公開しないものを外す
+        run: |
+          python3 blog/script/blog.py lint --root blog
+          python3 blog/script/blog.py prepare --root blog
+
+      - name: ビルドする
+        run: |
+          "$RUNNER_TEMP/hugo" --source blog --destination "$GITHUB_WORKSPACE/_site" \
+            --baseURL "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" --minify
+          test -f _site/index.html
+          test -f _site/index.md
+          # 画像の .pimg を作り、本体の上限(8KB・128ブロック等)を調べる
+          python3 pico-os/server/docs/hugo/picoos_md.py --built _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: GitHub Pages へ出す
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,52 @@
+baseURL = "/"
+languageCode = "ja"
+title = "pico-os ブログ"
+enableRobotsTXT = true
+# タグの名前を書いたまま出す(既定は大文字始まりにする)
+capitalizeListTitles = false
+
+# 見た目はこのリポジトリの layouts/ と static/。picoos-md は pico-os の Markdown ブラウザ向けの .md を
+# HTML の隣に作るテーマ部品で、pico-os(kimu1109/pico-os の server/docs/hugo/picoos-md)のものを使う。
+# 手元では pico-os を隣(../pico-os)に置く。CI(publish.yml・test.yml)も同じ並びで取る。
+themesDir = "../pico-os/server/docs/hugo"
+theme = ["picoos-md"]
+disableKinds = ["RSS", "sitemap"]
+
+# 未来の日付の記事は、その日まで出さない(Hugo の既定)。下書き(draft = true)も出さない
+buildFuture = false
+buildDrafts = false
+
+[params]
+  description = "pico-os(Raspberry Pi Pico 2 W で動く自作のタッチGUI OS)の利用者が書いた記事"
+  repo = "https://github.com/Kimu1109/pico-os-blog"
+  os = "https://github.com/Kimu1109/pico-os"
+  # トップと記事の一覧に出す新着の数
+  recent = 30
+
+[taxonomies]
+  # 記事の front matter の tags と author(どちらも検査の決まりは README.md「記事の書き方」)
+  tag = "tags"
+  author = "author"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      # 記事の中の生の HTML は出さない(検査でも断る。script/blog.py)
+      unsafe = false
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = false
+    tabWidth = 4
+
+[outputs]
+  home = ["HTML", "picoos"]
+  section = ["HTML", "picoos"]
+  page = ["HTML", "picoos"]
+  taxonomy = ["HTML", "picoos"]
+  term = ["HTML", "picoos"]
+
+[params.picoos]
+  # 記事の .png .jpg へのリンクを .pimg にする(本体は .pimg を SD から流して描くので大きな絵でも縮まない。GIF も描ける)。
+  # .pimg は公開のとき picoos_md.py が作る
+  pimg = true

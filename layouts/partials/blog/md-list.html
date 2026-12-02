@@ -1,0 +1,16 @@
+{{- /*
+  記事の一覧を Markdown の箇条書きで返す。引数の dict: from(この .md のディレクトリ)・pages(記事)
+  1行まるごとのリンクにするため、作者と日付もリンクの字に入れる。
+*/ -}}
+{{- $from := .from -}}
+{{- $lines := slice -}}
+{{- range .pages -}}
+  {{- $post := . -}}
+  {{- with .OutputFormats.Get "picoos" -}}
+    {{- $href := partial "picoos/relpath.html" (dict "from" $from "to" (path.Dir .RelPermalink) "file" "index.md") -}}
+    {{- $who := "" -}}
+    {{- with $post.Params.author }}{{ $who = print (partial "blog/author-name.html" .) "・" }}{{ end -}}
+    {{- $lines = $lines | append (printf "- [%s — %s%s](%s)" ($post.Title | replaceRE `[\[\]]` "") $who ($post.Date.Format "2006-01-02") $href) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (delimit $lines "\n") | default "まだ記事がありません。" -}}

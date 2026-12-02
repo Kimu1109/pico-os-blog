@@ -1,0 +1,16 @@
+{{ define "main" }}
+<article class="doc-body">
+  <div class="kicker px"><a href="{{ "articles/" | relURL }}">ARTICLE</a></div>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+  {{ partial "blog/meta.html" . }}
+  <div class="article-body">
+    {{ .Content }}
+  </div>
+  <div class="article-foot">
+    <p>ライセンス: {{ partial "blog/license.html" .Params.license }}</p>
+    <p><a href="{{ site.Params.repo }}/blob/main/content/{{ .File.Path }}" rel="noopener">この記事のソース</a>
+      ・<a href="{{ site.Params.repo }}/issues/new?title={{ printf "記事「%s」について" .Title | urlquery }}" rel="noopener">問題を知らせる</a></p>
+  </div>
+</article>
+{{ end }}

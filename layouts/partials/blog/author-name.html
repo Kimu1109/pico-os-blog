@@ -1,0 +1,5 @@
+{{- /* GitHub のアカウント(.)から、data/authors/<アカウント>.toml の表示名を返す。無ければアカウントのまま */ -}}
+{{- $login := lower . -}}
+{{- $name := $login -}}
+{{- with index site.Data.authors $login }}{{ with .name }}{{ $name = . }}{{ end }}{{ end -}}
+{{- return $name -}}

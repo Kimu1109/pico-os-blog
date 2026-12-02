@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body>
+  {{ partial "statusbar.html" . }}
+  <main class="content">
+    {{ block "main" . }}{{ end }}
+    {{ partial "footer.html" . }}
+  </main>
+</body>
+</html>

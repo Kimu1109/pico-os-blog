@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{- $isAuthor := eq .Data.Plural "author" -}}
+<div class="doc-body">
+  <div class="kicker px"><a href="{{ .Parent.RelPermalink }}">{{ upper .Data.Plural }}</a></div>
+  {{- if $isAuthor }}
+  {{- $a := index site.Data.authors (lower .Data.Term) }}
+  <h1>{{ partial "blog/author-name.html" .Data.Term }}</h1>
+  <p class="lead">
+    {{- with $a }}{{ with .bio }}{{ . }}<br>{{ end }}{{ end -}}
+    <a href="https://github.com/{{ .Data.Term }}" rel="noopener">@{{ .Data.Term }}</a>
+    {{- with $a }}{{ with .url }} · <a href="{{ . }}" rel="noopener nofollow">{{ . }}</a>{{ end }}{{ end -}}
+  </p>
+  {{- else }}
+  <h1>#{{ .Title }}</h1>
+  {{- end }}
+  {{ partial "blog/list.html" .Pages.ByDate.Reverse }}
+</div>
+{{ end }}

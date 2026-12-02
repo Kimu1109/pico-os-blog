@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{- $posts := (where site.RegularPages "Section" "articles").ByDate.Reverse -}}
+<div class="doc-body">
+  <div class="hero">
+    <div class="kicker px"><span>PICO-OS</span><span>BLOG</span><span>{{ len $posts }} POSTS</span></div>
+    <h1>PICO BLOG<span class="cur">_</span></h1>
+    <p class="lead">{{ site.Params.description }}。誰でもプルリクエストで投稿できます(<a href="{{ site.Params.repo }}#記事を投稿する">書き方</a>)。</p>
+  </div>
+  {{ .Content }}
+  <h2>新着</h2>
+  {{ partial "blog/list.html" (first site.Params.recent $posts) }}
+  {{ if gt (len $posts) site.Params.recent }}<p class="more"><a href="{{ "articles/" | relURL }}">すべての記事 &gt;</a></p>{{ end }}
+  <h2>探す</h2>
+  <div class="card-grid">
+    <a class="card" href="{{ "articles/" | relURL }}"><div class="card-title">記事の一覧</div><div class="card-desc">新しい順にすべて</div></a>
+    <a class="card" href="{{ "tags/" | relURL }}"><div class="card-title">タグ</div><div class="card-desc">話題ごとに</div></a>
+    <a class="card" href="{{ "author/" | relURL }}"><div class="card-title">作者</div><div class="card-desc">書いた人ごとに</div></a>
+  </div>
+</div>
+{{ end }}

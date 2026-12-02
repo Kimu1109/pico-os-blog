@@ -1,0 +1,4 @@
+# 作者の情報。ファイル名は GitHub のアカウント(英小文字)。決まりは README.md「作者の登録」
+name = "Kimu1109"
+bio = "pico-os の作者"
+url = "https://github.com/Kimu1109"

@@ -1,0 +1,19 @@
+{{/* 上端のステータスバー(pico-os のトップ・Lua API と同じ形) */}}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></symbol>
+  </defs>
+</svg>
+<header class="statusbar">
+  <span class="sb-time px" id="sbTime">--:--</span>
+  <a class="sb-title px" href="{{ site.Home.RelPermalink }}">BLOG</a>
+  <nav class="sb-nav px" aria-label="ほかのページ">
+    <a href="{{ "articles/" | relURL }}">ALL</a>
+    <a href="{{ "tags/" | relURL }}">TAGS</a>
+    <a class="opt" href="{{ site.Params.repo }}#記事を投稿する">WRITE</a>
+    <a class="opt" href="{{ site.Params.os }}">PICO-OS</a>
+    <button class="sb-btn" id="themeBtn" type="button" aria-label="明るさのテーマを切り替える" title="テーマを切り替える">
+      <svg class="i"><use href="#i-sun"/></svg>
+    </button>
+  </nav>
+</header>
